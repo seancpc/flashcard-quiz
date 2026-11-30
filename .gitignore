@@ -1,0 +1,12 @@
+# 本機開發用,不公開
+/_inbox/
+/.github/
+/githooks/
+/tools/
+/docs/
+/.agents/
+/.claude/
+/WORKFLOW.md
+/LAYOUT.md
+/DESIGN.md
+__pycache__/

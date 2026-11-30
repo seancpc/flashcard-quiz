@@ -1,0 +1,829 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.screen {
+    display: none;
+    min-height: 100vh;
+}
+
+.screen.active {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 按鈕 */
+.btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.btn-primary {
+    background: #4361ee;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #3a56d4;
+}
+
+.btn-secondary {
+    background: #2d2d44;
+    color: #aaa;
+    border: 1px solid #444;
+}
+
+.btn-secondary:hover {
+    background: #3d3d55;
+    color: #ccc;
+}
+
+.btn-small {
+    padding: 8px 16px;
+    font-size: 13px;
+    background: #2d2d44;
+    color: #aaa;
+    border: 1px solid #444;
+}
+
+/* ===== 匯入畫面 ===== */
+.import-container {
+    text-align: center;
+    max-width: 600px;
+    padding: 40px 20px;
+}
+
+.import-container h1 {
+    font-size: 32px;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #888;
+    margin-bottom: 40px;
+    font-size: 16px;
+}
+
+.import-box {
+    background: #16213e;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 20px;
+}
+
+.drop-zone {
+    border: 2px dashed #4361ee;
+    border-radius: 12px;
+    padding: 40px 20px;
+    margin-bottom: 24px;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.drop-zone.drag-over {
+    border-color: #2ecc71;
+    background: rgba(46, 204, 113, 0.1);
+}
+
+.drop-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.drop-zone p {
+    margin-bottom: 8px;
+    color: #aaa;
+}
+
+.drop-zone .small {
+    font-size: 13px;
+    color: #666;
+}
+
+.drop-zone .btn {
+    margin-top: 16px;
+}
+
+/* 排序模式選項 */
+.order-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.order-options label {
+    font-size: 14px;
+    color: #aaa;
+}
+
+.order-btn {
+    padding: 8px 20px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #2d2d44;
+    color: #aaa;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.order-btn:hover {
+    background: #3d3d55;
+    color: #ccc;
+}
+
+.order-btn.active {
+    background: #4361ee;
+    color: #fff;
+    border-color: #4361ee;
+}
+
+/* 題目範圍輸入 */
+.range-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.range-options label {
+    font-size: 14px;
+    color: #aaa;
+}
+
+.range-input {
+    width: 170px;
+    padding: 8px 12px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #2d2d44;
+    color: #e0e0e0;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.range-input:focus {
+    outline: none;
+    border-color: #4361ee;
+}
+
+.range-hint {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+}
+
+.format-hint {
+    text-align: left;
+}
+
+.format-hint h3 {
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 12px;
+}
+
+.format-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.format-table th, .format-table td {
+    border: 1px solid #333;
+    padding: 8px;
+    text-align: center;
+}
+
+.format-table th {
+    background: #1a1a3e;
+    color: #4361ee;
+}
+
+.format-table td {
+    color: #ccc;
+}
+
+.hint-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #888;
+}
+
+#sample-xlsx-btn,
+#demo-btn {
+    margin-top: 10px;
+}
+
+/* ===== 學習畫面 ===== */
+#study-screen {
+    flex-direction: column;
+    padding: 20px;
+}
+
+.study-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto 20px;
+}
+
+.progress-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+#card-counter {
+    font-size: 18px;
+    font-weight: bold;
+    color: #4361ee;
+    white-space: nowrap;
+}
+
+.progress-bar {
+    width: 200px;
+    height: 8px;
+    background: #2d2d44;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #4361ee;
+    border-radius: 4px;
+    transition: width 0.3s;
+    width: 0%;
+}
+
+/* 即時成績 */
+.live-score {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.live-score .ls-correct { color: #2ecc71; font-weight: bold; }
+.live-score .ls-wrong { color: #e74c3c; font-weight: bold; }
+.live-score .ls-acc { color: #4361ee; font-weight: bold; margin-left: 4px; }
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* 字卡 */
+.card-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    perspective: 1200px;
+}
+
+.flashcard {
+    width: 100%;
+    max-width: 750px;
+    min-height: 480px;
+    cursor: pointer;
+}
+
+/* 兩面用 grid 疊在同一格:與絕對定位不同,高度會計入文件流,
+   背面內容較長(答錯+解析)時頁面才捲得動 */
+.card-inner {
+    position: relative;
+    display: grid;
+    width: 100%;
+    min-height: 480px;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+}
+
+.card-inner.flipped {
+    transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-height: 480px;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-front {
+    background: linear-gradient(135deg, #16213e 0%, #1a1a3e 100%);
+    border: 1px solid #2d2d55;
+}
+
+.card-back {
+    background: linear-gradient(135deg, #1a2a1a 0%, #1a2e1a 100%);
+    border: 1px solid #2d4d2d;
+    transform: rotateY(180deg);
+}
+
+/* 行動瀏覽器的觸控命中測試不會排除 backface-visibility 隱藏的面,
+   必須明確讓「非當前面」不接收事件,否則隱形的正面會攔截背面按鈕的觸控 */
+.card-inner.flipped .card-front {
+    pointer-events: none;
+}
+
+.card-inner:not(.flipped) .card-back {
+    pointer-events: none;
+}
+
+.card-label-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card-label {
+    font-size: 13px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.card-qnum {
+    display: none;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: bold;
+    background: #eef2ff;
+    color: #4a5fc1;
+}
+
+.card-type-badge {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: bold;
+    display: none;
+}
+
+.card-type-badge.single {
+    display: inline-block;
+    background: rgba(67, 97, 238, 0.2);
+    color: #6c8cff;
+    border: 1px solid #4361ee;
+}
+
+.card-type-badge.multi {
+    display: inline-block;
+    background: rgba(243, 156, 18, 0.2);
+    color: #f39c12;
+    border: 1px solid #f39c12;
+}
+
+.card-type-badge.tf {
+    display: inline-block;
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border: 1px solid #2ecc71;
+}
+
+.card-type-badge.order {
+    display: inline-block;
+    background: rgba(155, 89, 182, 0.2);
+    color: #9b59b6;
+    border: 1px solid #9b59b6;
+}
+
+.question-text {
+    font-size: 20px;
+    line-height: 1.6;
+    color: #fff;
+    margin-bottom: 28px;
+    flex-shrink: 0;
+    white-space: pre-wrap;
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid #333;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 1.5;
+    transition: all 0.2s;
+}
+
+.option-item.selectable {
+    cursor: pointer;
+}
+
+.option-item.selectable:hover {
+    background: rgba(67, 97, 238, 0.1);
+    border-color: #4361ee;
+}
+
+.option-item.selected {
+    background: rgba(67, 97, 238, 0.15);
+    border-color: #4361ee;
+}
+
+/* 單選題圓形 radio 指示器 */
+.option-radio {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #555;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.option-item.selected .option-radio {
+    background: #4361ee;
+    border-color: #4361ee;
+}
+
+.option-item.selected .option-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border-radius: 50%;
+}
+
+/* 多選題方形 checkbox 指示器 */
+.option-checkbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #555;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.option-item.selected .option-checkbox {
+    background: #4361ee;
+    border-color: #4361ee;
+}
+
+.option-item.selected .option-checkbox::after {
+    content: '✓';
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* 排序題順序標號指示器 */
+.option-order-num {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #555;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fff;
+    transition: all 0.2s;
+}
+
+.option-item.selected .option-order-num {
+    background: #9b59b6;
+    border-color: #9b59b6;
+}
+
+.option-label {
+    font-weight: bold;
+    color: #4361ee;
+    flex-shrink: 0;
+    min-width: 24px;
+}
+
+.option-text {
+    color: #ddd;
+}
+
+.card-hint {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+/* 確認按鈕區域（正面） */
+.submit-area {
+    text-align: center;
+    margin-top: 12px;
+}
+
+/* 答案面 */
+.answer-display {
+    flex: 1;
+}
+
+.answer-line {
+    font-size: 18px;
+    margin-bottom: 12px;
+    line-height: 1.6;
+}
+
+.answer-line.correct-answer {
+    color: #2ecc71;
+    font-size: 22px;
+    font-weight: bold;
+    padding: 12px 18px;
+    background: rgba(46, 204, 113, 0.1);
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.answer-line.all-options {
+    color: #aaa;
+    font-size: 15px;
+    padding: 6px 0;
+}
+
+/* 解析展開區（背面與錯題清單共用） */
+.explain-box {
+    margin-top: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 10px 16px;
+}
+
+.prev-subs {
+    margin: 0 0 16px;
+    flex-shrink: 0;
+}
+
+.prev-sub {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #333;
+}
+
+.prev-sub-num {
+    font-size: 13px;
+    color: #888;
+}
+
+.prev-sub-answer {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #aaa;
+}
+
+.explain-box summary {
+    cursor: pointer;
+    font-size: 14px;
+    color: #f39c12;
+    user-select: none;
+}
+
+.explain-box summary:hover {
+    color: #f5b041;
+}
+
+.explain-box .explain-text {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #ccc;
+    white-space: pre-wrap;
+}
+
+/* 自動判斷結果（背面） */
+.auto-result {
+    text-align: center;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.auto-result.result-correct {
+    background: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+    border: 1px solid #2ecc71;
+}
+
+.auto-result.result-wrong {
+    background: rgba(231, 76, 60, 0.15);
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+}
+
+.auto-result .your-answer {
+    font-size: 14px;
+    color: #aaa;
+    font-weight: normal;
+    margin-top: 8px;
+}
+
+/* ===== 分析畫面 ===== */
+#result-screen {
+    align-items: flex-start;
+    padding: 40px 20px;
+}
+
+.result-container {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.result-container h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #fff;
+}
+
+.result-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+}
+
+.stat-card {
+    background: #16213e;
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    border: 1px solid #2d2d55;
+}
+
+.stat-card.correct {
+    border-color: #2ecc71;
+}
+
+.stat-card.wrong {
+    border-color: #e74c3c;
+}
+
+.stat-card.accuracy {
+    border-color: #4361ee;
+}
+
+.stat-number {
+    font-size: 36px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.stat-card.correct .stat-number { color: #2ecc71; }
+.stat-card.wrong .stat-number { color: #e74c3c; }
+.stat-card.accuracy .stat-number { color: #4361ee; }
+
+.stat-label {
+    font-size: 14px;
+    color: #888;
+    margin-top: 6px;
+}
+
+.wrong-list-section {
+    margin-bottom: 36px;
+}
+
+.wrong-list-section h2 {
+    color: #e74c3c;
+    margin-bottom: 16px;
+    font-size: 20px;
+}
+
+.wrong-item {
+    background: #1e1e2e;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+}
+
+.wrong-item .wrong-q {
+    font-size: 16px;
+    color: #ddd;
+    margin-bottom: 8px;
+}
+
+.wrong-item .wrong-a {
+    font-size: 14px;
+    color: #2ecc71;
+}
+
+.history-section {
+    margin-bottom: 36px;
+}
+
+.history-section h2 {
+    color: #4361ee;
+    margin-bottom: 16px;
+    font-size: 20px;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.history-table th, .history-table td {
+    border: 1px solid #333;
+    padding: 10px 14px;
+    text-align: center;
+}
+
+.history-table th {
+    background: #16213e;
+    color: #4361ee;
+}
+
+.history-table td {
+    color: #ccc;
+}
+
+.result-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* RWD */
+@media (max-width: 600px) {
+    .result-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .study-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .flashcard {
+        min-height: 400px;
+    }
+    .card-front, .card-back {
+        min-height: 400px;
+        padding: 24px;
+    }
+    .card-inner {
+        min-height: 400px;
+    }
+    .question-text {
+        font-size: 17px;
+    }
+}

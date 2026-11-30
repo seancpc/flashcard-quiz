@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字卡學習系統</title>
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+    <!-- 匯入畫面 -->
+    <div id="import-screen" class="screen active">
+        <div class="import-container">
+            <h1>📚 字卡學習系統</h1>
+            <div class="import-box">
+                <div class="order-options">
+                    <label>答題順序：</label>
+                    <button class="order-btn active" id="order-random">隨機排序</button>
+                    <button class="order-btn" id="order-sequential">依序排列</button>
+                </div>
+                <div class="range-options">
+                    <label for="range-input">題目範圍：</label>
+                    <input type="text" id="range-input" class="range-input" placeholder="如 1,10（留空 = 全部）">
+                    <span class="range-hint">⚠️ 請先填範圍、再選擇檔案（範圍只在匯入當下套用）。依 xlsx 題號欄篩選，子題（如 19-1）以主號 19 計；支援 1,10 / 1-10 / 單一題號</span>
+                </div>
+                <div class="drop-zone" id="drop-zone">
+                    <div class="drop-icon">📁</div>
+                    <p>將 Excel 檔案拖放到此處</p>
+                    <p class="small">或點擊下方按鈕選擇檔案</p>
+                    <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden>
+                    <button class="btn btn-primary" id="browse-btn">選擇 Excel 檔案</button>
+                </div>
+                <div class="format-hint">
+                    <h3>Excel 格式要求（表頭具名，欄序不限）：</h3>
+                    <table class="format-table">
+                        <tr><th>題號</th><th>題目</th><th>選項A</th><th>…</th><th>選項H</th><th>正確答案</th><th>題型</th><th>解釋</th></tr>
+                        <tr><td>1</td><td>題幹</td><td>必填</td><td>依題填</td><td>選填</td><td>如 A 或 B,D</td><td>見下</td><td>選填</td></tr>
+                    </table>
+                    <p class="hint-note">選項最多 8 個（A~H），從選項A起連續填寫<br>
+                    單選題：答案填單一字母，題型 single（或留空）<br>
+                    是非題：選項A/B 填是/否，題型 tf<br>
+                    多選題：答案逗號分隔（無序），題型 multi<br>
+                    排序題：答案依正確順序逗號分隔，題型 order<br>
+                    子題：題號寫 19-1、19-2…，同組會連續出題，文章放在第一個子題即可</p>
+                </div>
+            </div>
+            <button class="btn btn-secondary" id="sample-xlsx-btn">下載填寫範例xlsx</button>
+            <button class="btn btn-secondary" id="demo-btn">載入範例題目試用</button>
+        </div>
+    </div>
+
+    <!-- 學習畫面 -->
+    <div id="study-screen" class="screen">
+        <div class="study-header">
+            <div class="progress-info">
+                <span id="card-counter">1 / 10</span>
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                <span id="live-score" class="live-score"></span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-small" id="study-export-wrong-btn">📤 匯出錯題</button>
+                <button class="btn btn-small" id="restart-btn">🔄 重新開始</button>
+                <button class="btn btn-small" id="back-btn">📂 匯入新題庫</button>
+            </div>
+        </div>
+
+        <div class="card-area">
+            <div class="flashcard" id="flashcard">
+                <div class="card-inner" id="card-inner">
+                    <!-- 正面：題目 -->
+                    <div class="card-front">
+                        <div class="card-label-row">
+                            <div class="card-label">題目</div>
+                            <div class="card-qnum" id="card-qnum"></div>
+                            <div class="card-type-badge" id="card-type-badge"></div>
+                        </div>
+                        <details class="explain-box prev-subs" id="prev-subs" hidden></details>
+                        <div class="question-text" id="question-text"></div>
+                        <div class="options" id="options"></div>
+                        <div class="submit-area" id="submit-area">
+                            <button class="btn btn-primary" id="btn-submit">確認答案</button>
+                        </div>
+                        <div class="card-hint" id="card-hint-front">選擇答案後點擊「確認答案」或按 Enter</div>
+                    </div>
+                    <!-- 背面：答案 -->
+                    <div class="card-back">
+                        <div class="card-label">答案</div>
+                        <div class="auto-result" id="auto-result"></div>
+                        <div class="submit-area">
+                            <button class="btn btn-primary" id="btn-next">下一題 →</button>
+                        </div>
+                        <div class="answer-display" id="answer-display"></div>
+                        <div class="card-hint">點擊字卡或按空白鍵翻回正面 ｜ 點「下一題」或按向右鍵繼續</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分析畫面 -->
+    <div id="result-screen" class="screen">
+        <div class="result-container">
+            <h1>📊 學習分析報告</h1>
+            <div class="result-summary">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-cards">0</div>
+                    <div class="stat-label">總題數</div>
+                </div>
+                <div class="stat-card correct">
+                    <div class="stat-number" id="correct-count">0</div>
+                    <div class="stat-label">答對</div>
+                </div>
+                <div class="stat-card wrong">
+                    <div class="stat-number" id="wrong-count">0</div>
+                    <div class="stat-label">答錯</div>
+                </div>
+                <div class="stat-card accuracy">
+                    <div class="stat-number" id="accuracy-rate">0%</div>
+                    <div class="stat-label">正確率</div>
+                </div>
+            </div>
+            <div class="wrong-list-section" id="wrong-list-section">
+                <h2>❌ 答錯的題目</h2>
+                <div id="wrong-list"></div>
+            </div>
+            <div class="history-section">
+                <h2>📈 歷次學習記錄</h2>
+                <table class="history-table" id="history-table">
+                    <thead>
+                        <tr><th>次數</th><th>日期時間</th><th>總題數</th><th>答對</th><th>答錯</th><th>正確率</th></tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+            <div class="result-actions">
+                <button class="btn btn-primary" id="retry-wrong-btn">🔁 只複習答錯的題目</button>
+                <button class="btn btn-primary" id="export-wrong-btn">📤 匯出錯題 Excel</button>
+                <button class="btn btn-primary" id="retry-all-btn">🔄 重新學習全部</button>
+                <button class="btn btn-secondary" id="new-import-btn">📂 匯入新題庫</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="quiz-core.js?v=5"></script>
+    <script src="app.js?v=5"></script>
+</body>
+</html>

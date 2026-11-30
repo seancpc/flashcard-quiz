@@ -1,0 +1,86 @@
+import json
+import subprocess
+from pathlib import Path
+
+CORE = Path(__file__).resolve().parent.parent / "quiz-core.js"
+
+
+def run_core(expr):
+    script = f"const C = require({json.dumps(str(CORE))});\nprocess.stdout.write(JSON.stringify({expr}));"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+    return json.loads(out.stdout)
+
+
+def bank(nums):
+    return json.dumps([{"qNum": n, "question": f"Q{n}"} for n in nums])
+
+
+def test_ac1_random_mode_keeps_subquestions_consecutive_and_ordered():
+    nums = ["1", "19-1", "2", "19-3", "3", "19-2", "4", "20-2", "20-1", "5"]
+    for seed in range(30):
+        expr = (
+            f"(() => {{ let s = {seed + 1}; const rng = () => (s = (s * 16807) % 2147483647) / 2147483647;"
+            f" return C.orderQuestions({bank(nums)}, 'random', rng).map(q => q.qNum); }})()"
+        )
+        got = run_core(expr)
+        assert sorted(got) == sorted(nums)
+        i = got.index("19-1")
+        assert got[i:i + 3] == ["19-1", "19-2", "19-3"]
+        j = got.index("20-1")
+        assert got[j:j + 2] == ["20-1", "20-2"]
+
+
+def test_ac2_sequential_mode_groups_at_first_appearance_sorted_by_sub():
+    got = run_core(f"C.orderQuestions({bank(['19-2', '5', '19-1'])}, 'sequential').map(q => q.qNum)")
+    assert got == ["19-1", "19-2", "5"]
+
+
+def test_ac3_previous_subquestions_only_earlier_siblings():
+    nums = ["5", "19-1", "19-2", "19-3", "6"]
+    prev = run_core(f"C.previousSubquestions({bank(nums)}, 3).map(q => q.qNum)")
+    assert prev == ["19-1", "19-2"]
+    first = run_core(f"C.previousSubquestions({bank(nums)}, 1).map(q => q.qNum)")
+    assert first == []
+    plain = run_core(f"C.previousSubquestions({bank(nums)}, 4).map(q => q.qNum)")
+    assert plain == []
+
+
+def test_ac5_wrong_subquestion_brings_whole_group():
+    pool = bank(["5", "19-1", "19-2", "19-3", "6", "7"])
+    expr = (
+        f"(() => {{ const pool = {pool};"
+        " const wrong = [pool[3], pool[5]];"
+        " return C.withWholeGroups(wrong, pool).map(q => q.qNum); })()"
+    )
+    got = run_core(expr)
+    assert sorted(got) == ["19-1", "19-2", "19-3", "7"]
+    assert len(got) == 4
+
+
+def test_ac6_invalid_question_numbers_are_reported_with_excel_row():
+    rows = (
+        "[['題號','題目'], [31,'a'], ['31-1','b'], [' 32-4 ','c'],"
+        " [new Date(2026,0,31),'d'], ['31－2','e'], ['', 'f'], ['31-x','g'], [], ['33','h']]"
+    )
+    got = run_core(f"C.findInvalidQNums({rows}, 0, 1)")
+    assert [g["row"] for g in got] == [5, 6, 7, 8]
+    assert got[1]["value"] == "31－2"
+    assert got[2]["value"] == ""
+
+
+def test_ac7_sample_sheet_covers_all_types_and_a_subquestion_group():
+    rows = run_core("C.toSheetRows(C.SAMPLE_QUESTIONS)")
+    header, body = rows[0], rows[1:]
+    assert header[:2] == ["題號", "題目"]
+    assert {"正確答案", "題型", "解釋", "選項A", "選項H"} <= set(header)
+    types = {r[header.index("題型")] for r in body}
+    assert types == {"single", "multi", "tf", "order"}
+    nums = [r[0] for r in body]
+    subs = [n for n in nums if "-" in n]
+    assert len(subs) >= 2 and len({n.split("-")[0] for n in subs}) == 1
+    assert run_core(f"C.findInvalidQNums({json.dumps(rows, ensure_ascii=False)}, 0, 1)") == []
+
+
+def test_ac6_all_valid_question_numbers_pass():
+    rows = "[['題號','題目'], [1,'a'], ['31-1','b'], ['31-2','c']]"
+    assert run_core(f"C.findInvalidQNums({rows}, 0, 1)") == []

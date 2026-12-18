@@ -326,8 +326,15 @@ body {
     display: grid;
     width: 100%;
     min-height: 480px;
-    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    /* 起步快、收尾柔:按下確認立刻開始轉,約 0.1 秒就看得到背面 */
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
     transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-inner {
+        transition: none;
+    }
 }
 
 .card-inner.flipped {

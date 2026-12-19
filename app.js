@@ -394,6 +394,7 @@ function shuffleOptions(question) {
 
 // ===== 渲染字卡 =====
 let currentShuffled = null; // 儲存本題的打亂結果
+let cardShownAt = 0;        // 本題出現時間(練習模式作答計時起點)
 
 function renderCard() {
     const q = studyQuestions[currentIndex];
@@ -502,6 +503,7 @@ function renderCard() {
     hasSubmitted = false;
     document.getElementById('card-inner').classList.remove('flipped');
     updateLiveScore();
+    cardShownAt = Date.now();
     window.scrollTo({ top: 0 });   // 新題目從頂端開始
 }
 
@@ -676,17 +678,17 @@ function renderBack() {
 
     answerDisplay.innerHTML = answerHtml;
 
-    // 記錄結果(以原始 key 記錄,不受洗牌影響)
-    const origAnswerStr = q.type === 'order'
-        ? q.answerKeys.map((k, i) => `${i + 1}. ${k}. ${q.options[k]}`).join('　')
-        : q.answerKeys.map(k => `${k}. ${q.options[k]}`).join(', ');
+    // 記錄結果:答案字母與本次顯示的選項一致,成績頁「你的答案 / 正確答案」才對得起來
     results.push({
         question: q.question,
-        correctAnswer: origAnswerStr,
+        correctAnswer: correctAnswerStr,
         explanation: q.explanation || '',
         userCorrect: isCorrect,
-        userAnswer: userAnswerStr
+        userAnswer: userAnswerStr,
+        qNum: q.qNum || '',
+        ms: QuizCore.practiceElapsed(cardShownAt, Date.now())
     });
+    const timeLine = `<div class="your-answer">⏱ 本題用時 ${QuizCore.formatDuration(results[results.length - 1].ms)}</div>`;
 
     // 顯示自動判斷結果
     autoResult.style.display = 'block';
@@ -697,6 +699,7 @@ function renderBack() {
         autoResult.className = 'auto-result result-wrong';
         autoResult.innerHTML = `❌ 答錯了<div class="your-answer">你的選擇：${escapeHtml(userAnswerStr)} ｜ 正確答案：${escapeHtml(correctAnswerStr)}</div>`;
     }
+    autoResult.innerHTML += timeLine;
     updateLiveScore();   // 作答完立即更新目前成績
 }
 
@@ -770,26 +773,9 @@ function showResults() {
     document.getElementById('wrong-count').textContent = wrongCount;
     document.getElementById('accuracy-rate').textContent = accuracy + '%';
 
-    const wrongSection = document.getElementById('wrong-list-section');
-    const wrongList = document.getElementById('wrong-list');
-    const wrongItems = results.filter(r => !r.userCorrect);
-
-    if (wrongItems.length === 0) {
-        wrongSection.style.display = 'none';
-    } else {
-        wrongSection.style.display = 'block';
-        wrongList.innerHTML = wrongItems.map(item => `
-            <div class="wrong-item">
-                <div class="wrong-q">${escapeHtml(item.question)}</div>
-                <div class="wrong-a">正確答案：${escapeHtml(item.correctAnswer)}</div>
-                ${item.explanation ? `
-                <details class="explain-box">
-                    <summary>💡 查看解析</summary>
-                    <div class="explain-text">${escapeHtml(item.explanation)}</div>
-                </details>` : ''}
-            </div>
-        `).join('');
-    }
+    document.getElementById('review-total').textContent =
+        `總作答時間 ${QuizCore.formatDuration(QuizCore.sumTimes(results))}`;
+    setReviewFilter('wrong');
 
     const record = {
         date: new Date().toLocaleString('zh-TW'),
@@ -801,6 +787,44 @@ function showResults() {
     history.push(record);
     localStorage.setItem('studyHistory', JSON.stringify(history));
     renderHistory();
+}
+
+// ===== 成績頁逐題解析(練習、考試共用;results 每筆可含 answered=false 表示未作答) =====
+let reviewFilter = 'wrong';
+document.getElementById('review-all-btn').addEventListener('click', () => setReviewFilter('all'));
+document.getElementById('review-wrong-btn').addEventListener('click', () => setReviewFilter('wrong'));
+
+function setReviewFilter(filter) {
+    reviewFilter = filter;
+    document.getElementById('review-all-btn').classList.toggle('active', filter === 'all');
+    document.getElementById('review-wrong-btn').classList.toggle('active', filter === 'wrong');
+    renderReview();
+}
+
+function renderReview() {
+    const list = document.getElementById('review-list');
+    const shown = QuizCore.filterReview(results.map((r, i) => ({ ...r, no: i + 1 })), reviewFilter);
+    if (shown.length === 0) {
+        list.innerHTML = `<div class="review-empty">${reviewFilter === 'wrong' ? '🎉 沒有答錯的題目' : '沒有作答紀錄'}</div>`;
+        return;
+    }
+    list.innerHTML = shown.map(it => {
+        const unanswered = it.answered === false;
+        const [cls, label] = it.userCorrect ? ['ok', '✅ 答對'] : unanswered ? ['skip', '⬜ 未作答'] : ['bad', '❌ 答錯'];
+        return `<div class="exam-item ${cls}">
+            <div class="exam-item-head">
+                <span>${it.no}.${it.qNum ? ` 題號 ${escapeHtml(it.qNum)}` : ''} ${label}</span>
+                <span class="exam-item-time">⏱ ${QuizCore.formatDuration(it.ms || 0)}</span>
+            </div>
+            <div class="wrong-q">${escapeHtml(it.question)}</div>
+            <div class="exam-item-answer">你的答案：${escapeHtml(it.userAnswer || '')}</div>
+            <div class="wrong-a">正確答案：${escapeHtml(it.correctAnswer)}</div>
+            ${it.explanation ? `<details class="explain-box">
+                <summary>💡 查看解析</summary>
+                <div class="explain-text">${escapeHtml(it.explanation)}</div>
+            </details>` : ''}
+        </div>`;
+    }).join('');
 }
 
 function renderHistory() {

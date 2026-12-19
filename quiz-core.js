@@ -170,7 +170,22 @@
         return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
     }
 
-    const api = { orderQuestions, previousSubquestions, withWholeGroups, findInvalidQNums,
+    // ===== 練習計時與成績頁解析 =====
+    // 練習模式:題目出現 → 按確認答案;看答案的時間不算
+    function practiceElapsed(shownAt, submittedAt) {
+        return Math.max(0, submittedAt - shownAt);
+    }
+
+    function sumTimes(items) {
+        return items.reduce((a, it) => a + (it.ms || 0), 0);
+    }
+
+    // filter: 'all' | 'wrong'(答錯與未作答);保留出題順序
+    function filterReview(items, filter) {
+        return filter === 'wrong' ? items.filter(it => !it.userCorrect) : items.slice();
+    }
+
+    const api = { practiceElapsed, sumTimes, filterReview, orderQuestions, previousSubquestions, withWholeGroups, findInvalidQNums,
                   SHEET_HEADER, toSheetRows, SAMPLE_QUESTIONS,
                   gradeSelection, summarizeExam, createExamClock, examSwitch, examFinish,
                   examRemaining, formatDuration };

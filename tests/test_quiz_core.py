@@ -127,3 +127,25 @@ def test_ac3_exam_countdown_clamps_and_expires():
     assert got[0] == [45000, 0]
     assert got[1] == 60000
     assert got[2] is None
+
+
+# ===== 練習計時與解析篩選 =====
+def test_ac1_practice_time_counts_until_submit_and_sums():
+    got = run_core(
+        "[C.practiceElapsed(1000, 4500), C.practiceElapsed(5000, 4000),"
+        " C.sumTimes([{ms: 3500}, {ms: 1200}, {ms: 0}])]"
+    )
+    assert got == [3500, 0, 4700]
+
+
+def test_ac2_review_filter_all_or_wrong_keeps_order():
+    items = json.dumps([
+        {"qNum": "1", "userCorrect": True},
+        {"qNum": "2", "userCorrect": False},
+        {"qNum": "3", "userCorrect": False, "answered": False},
+        {"qNum": "4", "userCorrect": True},
+    ])
+    got = run_core(
+        f"[C.filterReview({items}, 'all').map(i => i.qNum), C.filterReview({items}, 'wrong').map(i => i.qNum)]"
+    )
+    assert got == [["1", "2", "3", "4"], ["2", "3"]]

@@ -958,3 +958,27 @@ body {
 [hidden] {
     display: none !important;
 }
+
+/* ===== 成績頁逐題解析 ===== */
+.review-section {
+    text-align: left;
+}
+
+.review-total {
+    margin: 4px 0 12px;
+    color: #ccc;
+}
+
+.review-filter {
+    justify-content: flex-start;
+    margin-bottom: 12px;
+}
+
+.review-empty {
+    padding: 16px;
+    color: #aaa;
+}
+
+.review-section h2 {
+    color: #ddd;
+}

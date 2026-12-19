@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>字卡學習系統</title>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
     <!-- 匯入畫面 -->
@@ -168,9 +168,14 @@
                 </div>
             </div>
             <div class="exam-summary" id="exam-summary" hidden></div>
-            <div class="wrong-list-section" id="wrong-list-section">
-                <h2>❌ 答錯的題目</h2>
-                <div id="wrong-list"></div>
+            <div class="wrong-list-section review-section">
+                <h2>📋 答題解析</h2>
+                <div class="review-total" id="review-total"></div>
+                <div class="order-options review-filter">
+                    <button class="order-btn" id="review-all-btn">全部題目</button>
+                    <button class="order-btn active" id="review-wrong-btn">錯誤題目</button>
+                </div>
+                <div id="review-list"></div>
             </div>
             <div class="history-section">
                 <h2>📈 歷次學習記錄</h2>
@@ -191,8 +196,8 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="quiz-core.js?v=6"></script>
-    <script src="app.js?v=6"></script>
-    <script src="exam.js?v=6"></script>
+    <script src="quiz-core.js?v=7"></script>
+    <script src="app.js?v=7"></script>
+    <script src="exam.js?v=7"></script>
 </body>
 </html>

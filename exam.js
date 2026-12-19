@@ -212,38 +212,17 @@ function finishExam(timeUp) {
         correctAnswer: it.correctAnswer,
         explanation: it.q.explanation || '',
         userCorrect: it.correct,
-        userAnswer: it.userAnswer
+        userAnswer: it.userAnswer,
+        answered: it.answered,
+        qNum: it.q.qNum || '',
+        ms: it.ms
     }));
 
     if (timeUp) alert('時間到！已自動交卷。');
-    showResults();
-    renderExamSummary(items, timing.totalMs, timeUp);
-}
-
-function renderExamSummary(items, totalMs, timeUp) {
+    showResults();   // 逐題解析與總時間由 app.js 的共用清單處理
     const s = QuizCore.summarizeExam(items);
-    document.getElementById('wrong-count').textContent = s.wrong + s.unanswered;
-    document.getElementById('wrong-list-section').style.display = 'none';   // 下方逐題清單已包含
     const box = document.getElementById('exam-summary');
     box.hidden = false;
-    box.innerHTML = `
-        <h2>📝 考試結果${timeUp ? '（時間到，自動交卷）' : ''}</h2>
-        <div class="exam-total">總作答時間 <strong>${QuizCore.formatDuration(totalMs)}</strong>
-            ｜ 答對 ${s.correct} ｜ 答錯 ${s.wrong} ｜ 未作答 ${s.unanswered}</div>
-        ${items.map((it, i) => {
-            const status = it.correct ? ['ok', '✅ 答對'] : it.answered ? ['bad', '❌ 答錯'] : ['skip', '⬜ 未作答'];
-            return `<div class="exam-item ${status[0]}">
-                <div class="exam-item-head">
-                    <span>${i + 1}.${it.q.qNum ? ` 題號 ${escapeHtml(it.q.qNum)}` : ''} ${status[1]}</span>
-                    <span class="exam-item-time">⏱ ${QuizCore.formatDuration(it.ms)}</span>
-                </div>
-                <div class="wrong-q">${escapeHtml(it.q.question)}</div>
-                <div class="exam-item-answer">你的答案：${escapeHtml(it.userAnswer)}</div>
-                <div class="wrong-a">正確答案：${escapeHtml(it.correctAnswer)}</div>
-                ${it.q.explanation ? `<details class="explain-box">
-                    <summary>💡 查看解析</summary>
-                    <div class="explain-text">${escapeHtml(it.q.explanation)}</div>
-                </details>` : ''}
-            </div>`;
-        }).join('')}`;
+    box.innerHTML = `<h2>📝 考試結果${timeUp ? '（時間到，自動交卷）' : ''}</h2>
+        <div class="exam-total">答對 ${s.correct} ｜ 答錯 ${s.wrong} ｜ 未作答 ${s.unanswered}</div>`;
 }

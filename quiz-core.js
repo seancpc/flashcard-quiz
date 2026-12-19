@@ -118,8 +118,62 @@
           explanation: '作答 5-2 時,可展開「查看前面子題」回看 5-1 的文章。' }
     ];
 
+    // ===== 考試模式:判分 =====
+    // order 有序;multi 無序;其餘取單一答案。selected 為空 = 未作答,一律不算對
+    function gradeSelection(type, correctKeys, selected) {
+        if (!selected || selected.length === 0 || selected.length !== correctKeys.length) return false;
+        if (type === 'order') return selected.every((k, i) => k === correctKeys[i]);
+        const want = [...correctKeys].sort();
+        return [...selected].sort().every((k, i) => k === want[i]);
+    }
+
+    function summarizeExam(items) {
+        const correct = items.filter(it => it.correct).length;
+        const unanswered = items.filter(it => !it.answered).length;
+        return { total: items.length, correct, wrong: items.length - correct - unanswered, unanswered };
+    }
+
+    // ===== 考試模式:計時(時間戳記相減,背景分頁被節流也準) =====
+    // limitMs = null 表示不限時
+    function createExamClock(count, limitMs, now) {
+        return { spent: new Array(count).fill(0), current: 0, enteredAt: now, startAt: now, limitMs };
+    }
+
+    function clampNow(clock, now) {
+        return clock.limitMs === null ? now : Math.min(now, clock.startAt + clock.limitMs);
+    }
+
+    // 離開目前題目:把停留時間記到該題,再切到 idx
+    function examSwitch(clock, idx, now) {
+        const t = clampNow(clock, now);
+        clock.spent[clock.current] += Math.max(0, t - clock.enteredAt);
+        clock.current = idx;
+        clock.enteredAt = t;
+        return clock;
+    }
+
+    function examFinish(clock, now) {
+        examSwitch(clock, clock.current, now);
+        return { spent: clock.spent.slice(), totalMs: clock.spent.reduce((a, b) => a + b, 0) };
+    }
+
+    function examRemaining(clock, now) {
+        if (clock.limitMs === null) return null;
+        return Math.max(0, clock.startAt + clock.limitMs - now);
+    }
+
+    function formatDuration(ms) {
+        const s = Math.floor(ms / 1000);
+        const h = Math.floor(s / 3600);
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(h ? 2 : 1, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
     const api = { orderQuestions, previousSubquestions, withWholeGroups, findInvalidQNums,
-                  SHEET_HEADER, toSheetRows, SAMPLE_QUESTIONS };
+                  SHEET_HEADER, toSheetRows, SAMPLE_QUESTIONS,
+                  gradeSelection, summarizeExam, createExamClock, examSwitch, examFinish,
+                  examRemaining, formatDuration };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.QuizCore = api;
 })(this);

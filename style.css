@@ -834,3 +834,127 @@ body {
         font-size: 17px;
     }
 }
+
+/* ===== 考試模式 ===== */
+#exam-screen {
+    flex-direction: column;
+}
+
+.exam-clock {
+    font-variant-numeric: tabular-nums;
+    font-weight: bold;
+    color: #ccc;
+    white-space: nowrap;
+}
+
+.exam-clock.urgent {
+    color: #e74c3c;
+}
+
+.exam-nav {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #aaa;
+}
+
+.exam-nav summary {
+    cursor: pointer;
+    user-select: none;
+}
+
+.exam-nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 160px;
+    overflow-y: auto;
+}
+
+.exam-nav-btn {
+    min-width: 40px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: rgba(255, 255, 255, 0.04);
+    color: #aaa;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.exam-nav-btn.answered {
+    border-color: #4361ee;
+    color: #fff;
+    background: rgba(67, 97, 238, 0.25);
+}
+
+.exam-nav-btn.current {
+    outline: 2px solid #f39c12;
+}
+
+.exam-card {
+    cursor: default;
+}
+
+.exam-card .card-front {
+    min-height: 0;
+}
+
+.exam-step {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.exam-step .btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.exam-summary {
+    text-align: left;
+    margin-bottom: 24px;
+}
+
+.exam-total {
+    margin: 8px 0 16px;
+    color: #ccc;
+}
+
+.exam-item {
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    border-left: 4px solid #555;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.exam-item.ok { border-left-color: #2ecc71; }
+.exam-item.bad { border-left-color: #e74c3c; }
+.exam-item.skip { border-left-color: #888; }
+
+.exam-item-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 6px;
+}
+
+.exam-item-time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.exam-item-answer {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #ccc;
+}
+
+/* hidden 屬性優先於 .range-options 等元件的 display */
+[hidden] {
+    display: none !important;
+}

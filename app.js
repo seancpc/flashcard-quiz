@@ -9,6 +9,7 @@ let multiSelected = [];     // 多選題使用者勾選的選項
 let orderSelected = [];     // 排序題使用者依序點選的選項(有序)
 let results = [];           // 本輪每題結果
 let shuffleMode = 'random';  // 'random' | 'sequential'
+let studyMode = 'practice';  // 'practice' | 'exam'(考試流程在 exam.js)
 let history = JSON.parse(localStorage.getItem('studyHistory') || '[]');
 
 const ALL_KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -18,6 +19,7 @@ const TYPE_LABELS = { single: '單選題', multi: '多選題', tf: '是非題', 
 const screens = {
     import: document.getElementById('import-screen'),
     study: document.getElementById('study-screen'),
+    exam: document.getElementById('exam-screen'),
     result: document.getElementById('result-screen')
 };
 
@@ -343,6 +345,10 @@ document.getElementById('demo-btn').addEventListener('click', () => {
 // ===== 開始學習 =====
 function startStudy(questions) {
     studyQuestions = QuizCore.orderQuestions(questions, shuffleMode);
+    if (studyMode === 'exam') {
+        startExam(studyQuestions);
+        return;
+    }
     currentIndex = 0;
     results = [];
     isFlipped = false;
@@ -752,6 +758,7 @@ document.getElementById('flashcard').addEventListener('click', (e) => {
 // ===== 顯示結果 =====
 function showResults() {
     showScreen('result');
+    document.getElementById('exam-summary').hidden = true;   // 考試模式由 exam.js 之後再填
 
     const total = results.length;
     const correctCount = results.filter(r => r.userCorrect).length;

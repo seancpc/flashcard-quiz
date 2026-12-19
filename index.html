@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>字卡學習系統</title>
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
     <!-- 匯入畫面 -->
@@ -12,6 +12,16 @@
         <div class="import-container">
             <h1>📚 字卡學習系統</h1>
             <div class="import-box">
+                <div class="order-options">
+                    <label>模式：</label>
+                    <button class="order-btn active" id="mode-practice">練習</button>
+                    <button class="order-btn" id="mode-exam">考試</button>
+                </div>
+                <div class="range-options exam-only" id="exam-time-options" hidden>
+                    <label for="exam-minutes">時間（分鐘）：</label>
+                    <input type="number" id="exam-minutes" class="range-input" min="1" step="1" inputmode="numeric" placeholder="留空 = 不限時">
+                    <span class="range-hint">考試模式不翻卡、不顯示對錯，可跳題修改；交卷或時間到才顯示成績與解析</span>
+                </div>
                 <div class="order-options">
                     <label>答題順序：</label>
                     <button class="order-btn active" id="order-random">隨機排序</button>
@@ -96,6 +106,45 @@
         </div>
     </div>
 
+    <!-- 考試畫面 -->
+    <div id="exam-screen" class="screen">
+        <div class="study-header">
+            <div class="progress-info">
+                <span id="exam-counter">1 / 10</span>
+                <div class="progress-bar"><div class="progress-fill" id="exam-progress-fill"></div></div>
+                <span id="exam-clock" class="exam-clock">⏱ 0:00</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-small" id="exam-submit-btn">📝 交卷</button>
+                <button class="btn btn-small" id="exam-back-btn">📂 匯入新題庫</button>
+            </div>
+            <details class="exam-nav" id="exam-nav">
+                <summary id="exam-nav-summary">題號列</summary>
+                <div class="exam-nav-grid" id="exam-nav-grid"></div>
+            </details>
+        </div>
+
+        <div class="card-area">
+            <div class="flashcard exam-card">
+                <div class="card-front">
+                    <div class="card-label-row">
+                        <div class="card-label">題目</div>
+                        <div class="card-qnum" id="exam-qnum"></div>
+                        <div class="card-type-badge" id="exam-type-badge"></div>
+                    </div>
+                    <details class="explain-box prev-subs" id="exam-prev-subs" hidden></details>
+                    <div class="question-text" id="exam-question-text"></div>
+                    <div class="options" id="exam-options"></div>
+                    <div class="card-hint" id="exam-hint"></div>
+                    <div class="exam-step">
+                        <button class="btn btn-secondary" id="exam-prev-btn">← 上一題</button>
+                        <button class="btn btn-primary" id="exam-next-btn">下一題 →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 分析畫面 -->
     <div id="result-screen" class="screen">
         <div class="result-container">
@@ -118,6 +167,7 @@
                     <div class="stat-label">正確率</div>
                 </div>
             </div>
+            <div class="exam-summary" id="exam-summary" hidden></div>
             <div class="wrong-list-section" id="wrong-list-section">
                 <h2>❌ 答錯的題目</h2>
                 <div id="wrong-list"></div>
@@ -141,7 +191,8 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="quiz-core.js?v=5"></script>
-    <script src="app.js?v=5"></script>
+    <script src="quiz-core.js?v=6"></script>
+    <script src="app.js?v=6"></script>
+    <script src="exam.js?v=6"></script>
 </body>
 </html>

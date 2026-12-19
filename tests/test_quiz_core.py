@@ -84,3 +84,46 @@ def test_ac7_sample_sheet_covers_all_types_and_a_subquestion_group():
 def test_ac6_all_valid_question_numbers_pass():
     rows = "[['題號','題目'], [1,'a'], ['31-1','b'], ['31-2','c']]"
     assert run_core(f"C.findInvalidQNums({rows}, 0, 1)") == []
+
+
+# ===== 考試模式 =====
+def exam_run(steps):
+    return run_core(f"(() => {{ {steps} }})()")
+
+
+def test_ac1_exam_time_per_question_accumulates_and_sums_to_total():
+    got = exam_run(
+        "const c = C.createExamClock(3, null, 1000);"
+        " C.examSwitch(c, 1, 4000);"   # 第 0 題 3 秒
+        " C.examSwitch(c, 0, 9000);"   # 第 1 題 5 秒
+        " C.examSwitch(c, 2, 11000);"  # 回到第 0 題再 2 秒
+        " return C.examFinish(c, 18000);"  # 第 2 題 7 秒
+    )
+    assert got["spent"] == [5000, 5000, 7000]
+    assert got["totalMs"] == 17000 == sum(got["spent"])
+
+
+def test_ac2_exam_grading_unanswered_counts_wrong():
+    got = exam_run(
+        "return ["
+        " C.gradeSelection('single', ['B'], ['B']),"
+        " C.gradeSelection('multi', ['A','C'], ['C','A']),"
+        " C.gradeSelection('order', ['B','A','C'], ['A','B','C']),"
+        " C.gradeSelection('single', ['B'], []),"
+        " C.summarizeExam([{answered:true, correct:true}, {answered:true, correct:false}, {answered:false, correct:false}])"
+        "];"
+    )
+    assert got[:4] == [True, True, False, False]
+    assert got[4] == {"total": 3, "correct": 1, "wrong": 1, "unanswered": 1}
+
+
+def test_ac3_exam_countdown_clamps_and_expires():
+    got = exam_run(
+        "const c = C.createExamClock(2, 60000, 0);"
+        " const r = [C.examRemaining(c, 15000), C.examRemaining(c, 90000)];"
+        " const f = C.examFinish(c, 90000);"
+        " return [r, f.totalMs, C.examRemaining(C.createExamClock(1, null, 0), 5000)];"
+    )
+    assert got[0] == [45000, 0]
+    assert got[1] == 60000
+    assert got[2] is None
